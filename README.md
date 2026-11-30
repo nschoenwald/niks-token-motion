@@ -1,5 +1,8 @@
 # Nik's Token Motion
 
+[![Latest Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-token-motion/latest/module.zip?label=latest%20downloads)](https://github.com/nschoenwald/niks-token-motion/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/nschoenwald/niks-token-motion/module.zip?label=total%20downloads)](https://github.com/nschoenwald/niks-token-motion/releases)
+
 A FoundryVTT module that makes token movement feel smooth and tactile. Tokens speed up and slow down along their whole
 path instead of moving at one constant speed, long moves no longer crawl across the map, and tokens can be lifted and
 set down like chess pieces or hop square by square like miniatures on a table.
