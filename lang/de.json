@@ -6,7 +6,7 @@
     "Settings": {
       "MovementStyle": {
         "Name": "Bewegungsstil",
-        "Hint": "Wie sich Token bewegen. Schritt: hüpft wie eine Miniatur ein Feld nach dem anderen (auf Szenen ohne Raster etwa eine Rastergröße pro Sprung; fliegende und springende Token sowie sehr lange Bewegungen nutzen Anheben & Absetzen). Anheben & Absetzen: wird wie eine Schachfigur angehoben, getragen und abgesetzt. Gleiten: beschleunigt und bremst sanft.",
+        "Hint": "Wie sich Token bewegen. Schritt: hüpft wie eine Miniatur ein Feld nach dem anderen, größere Token um ihre eigene Größe (auf Szenen ohne Raster etwa eine Rastergröße pro Sprung; fliegende und springende Token sowie sehr lange Bewegungen nutzen Anheben & Absetzen). Anheben & Absetzen: wird wie eine Schachfigur angehoben, getragen und abgesetzt. Gleiten: beschleunigt und bremst sanft.",
         "Default": "Foundry-Standard",
         "Glide": "Gleiten",
         "Lift": "Anheben & Absetzen",
@@ -33,7 +33,7 @@
       },
       "HopDuration": {
         "Name": "Sprungdauer (Millisekunden)",
-        "Hint": "Stil Schritt: wie lange ein Sprung zum nächsten Feld dauert, inklusive der kurzen Pause. Lange Bewegungen nutzen kürzere Sprünge, um innerhalb der maximalen Bewegungsdauer zu bleiben."
+        "Hint": "Stil Schritt: wie lange ein Sprung zum nächsten Feld dauert, inklusive der kurzen Pause. Größere Token springen um ihre eigene Größe und brauchen so lange pro Feld. Lange Bewegungen nutzen kürzere Sprünge, um innerhalb der maximalen Bewegungsdauer zu bleiben."
       },
       "LiftHeight": {
         "Name": "Anhebehöhe (%)",

@@ -6,7 +6,7 @@
     "Settings": {
       "MovementStyle": {
         "Name": "Movement Style",
-        "Hint": "How tokens move. Step: hops one grid space at a time like a miniature (about one grid size per hop on gridless scenes; flying and jumping tokens and very long moves use Lift & Place). Lift & Place: lifted, carried and set down like a chess piece. Glide: speeds up and slows down smoothly.",
+        "Hint": "How tokens move. Step: hops one grid space at a time like a miniature, larger tokens their own size (about one grid size per hop on gridless scenes; flying and jumping tokens and very long moves use Lift & Place). Lift & Place: lifted, carried and set down like a chess piece. Glide: speeds up and slows down smoothly.",
         "Default": "Foundry default",
         "Glide": "Glide",
         "Lift": "Lift & Place",
@@ -33,7 +33,7 @@
       },
       "HopDuration": {
         "Name": "Hop Duration (milliseconds)",
-        "Hint": "Step style: how long one hop to the next grid space takes, including the short rest. Long moves use shorter hops to stay within the maximum move duration."
+        "Hint": "Step style: how long one hop to the next grid space takes, including the short rest. Larger tokens hop their own size and take this long per space. Long moves use shorter hops to stay within the maximum move duration."
       },
       "LiftHeight": {
         "Name": "Lift Height (%)",

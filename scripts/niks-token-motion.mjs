@@ -5,8 +5,9 @@
  * - Glide: one acceleration / deceleration profile over the whole movement path instead of a constant speed per
  *   segment. Short moves start and stop softly, long moves reach a higher top speed and can be capped.
  * - Lift & Place: like Glide, but the token is lifted off the table, carried and set down like a chess piece.
- * - Step: the token hops one grid space at a time like a miniature: lift, carry, set down, short rest. On gridless
- *   scenes the hops are about one grid size long, evenly spread along the path.
+ * - Step: the token hops one grid space at a time like a miniature: lift, carry, set down, short rest. Larger tokens
+ *   hop their own size (a 2×2 token two spaces) in as many beats, so they keep the rhythm. On gridless scenes the
+ *   hops are about one grid size (or the token's size) long, evenly spread along the path.
  * The lift is visual only (mesh scale, offset and a shadow); the token's elevation never changes.
  * The drag preview glides toward its grid space instead of jumping there, and is lifted while dragged.
  *
@@ -487,6 +488,12 @@ function pathSpaces(document, from, to) {
     return canvas.grid.getDirectPath([document.getCenterPoint(from), document.getCenterPoint(to)]);
 }
 
+/**
+ * Step: how many grid spaces one hop of the token covers: its size in spaces (the smaller of width and height,
+ * rounded down), at least 1. A 2×2 token hops two spaces at a time, a 3×3 one three.
+ */
+const hopSize = (document) => Math.max(Math.floor(Math.min(document.width, document.height)), 1);
+
 /** Step: number of one-space hops of a segment. Gridless: the horizontal distance in grid sizes, rounded. */
 function segmentHops(document, from, to) {
     if (!canvas.grid.isGridless) return Math.max(pathSpaces(document, from, to).length - 1, 1);
@@ -507,7 +514,8 @@ function verticalSpaces(from, to) {
  * @param {TokenDocument} document
  * @param {object[]} segments
  * @param {boolean} [vertical=false]    Count vertical distance too
- * @returns {{hops: number, slowHops: number, parts: {spaces: number, slowdown: number}[]}}
+ * @returns {{hops: number, slowHops: number, size: number, parts: {spaces: number, slowdown: number}[]}}
+ *     `hops` counts single spaces (beats); `size` is the token's hop size (`hopSize`)
  */
 function countHops(document, segments, vertical = false) {
     let hops = 0;
@@ -522,11 +530,20 @@ function countHops(document, segments, vertical = false) {
         slowHops += spaces * slowdown;
         parts.push({ spaces, slowdown });
     }
-    return { hops, slowHops, parts };
+    return { hops, slowHops, size: hopSize(document), parts };
 }
 
 /**
- * Step: how long a movement takes at the given hop timing, hop by hop like `animateStep`.
+ * Step: number of hops a movement takes at the given stride, hop by hop like `hopPositions`: each hop covers the
+ * token's hop size times the stride.
+ * @param {{size: number, parts: {spaces: number}[]}} hops
+ * @param {number} stride
+ */
+const hopCount = (hops, stride) => hops.parts.reduce((n, { spaces }) => n + Math.ceil(spaces / (hops.size * stride)), 0);
+
+/**
+ * Step: how long a movement takes at the given hop timing, hop by hop like `animateStep`. A hop lasts one beat per
+ * `stride` spaces it covers, so larger tokens take as long as one-space hops over the same path.
  * @param {{parts: {spaces: number, slowdown: number}[]}} hops
  * @param {{hopTime: number, stride: number}} step
  * @param {number|null} groupSlowdown    The group's shared slowdown, if any
@@ -540,23 +557,28 @@ function stepDuration(hops, step, groupSlowdown) {
 }
 
 /**
- * Step: timing of the hops. Hops last the hop duration (times the segment's slowdown); if all hops together would
- * take longer than the maximum duration they get shorter, down to a minimum, then the token hops two spaces at a time.
- * For tokens moving together, `hops` and `slowHops` are those of the longest and slowest movement.
+ * Step: timing of the hops. The beat (`hopTime`) is the hop duration (times the segment's slowdown); a hop lasts one
+ * beat per `stride` spaces it covers, so larger tokens, whose hops cover their size, land on every second or third
+ * beat. If all beats together would take longer than the maximum duration they get shorter, down to a minimum, then
+ * the tokens hop twice as far (stride 2). For tokens moving together, `slowHops` is that of the slowest movement and
+ * the hop limit applies to the token with the most hops.
+ * @param {{hops: number, slowHops: number, size: number, parts: object[]}[]} paced    Hop counts of all paced tokens
  * @returns {{hopTime: number, stride: number}|null}    null if there would be too many hops
  */
-function createStepTiming(hops, slowHops) {
+function createStepTiming(paced) {
     const baseHopTime = setting("hop-duration");
     const maxDuration = setting("max-duration") * 1000;
+    const slowHops = Math.max(...paced.map(h => h.slowHops));
+    const mostHops = (stride) => Math.max(...paced.map(h => hopCount(h, stride)));
     const tooLong = (hopTime, stride) => (maxDuration > 0) && (hopTime * slowHops / stride > maxDuration);
     let hopTime = baseHopTime;
     let stride = 1;
     if (tooLong(hopTime, stride)) hopTime = Math.max(maxDuration / slowHops, MIN_HOP_MS);
-    if (tooLong(hopTime, stride) || (hops > MAX_HOPS)) {
+    if (tooLong(hopTime, stride) || (mostHops(1) > MAX_HOPS)) {
         stride = 2;
         hopTime = maxDuration > 0 ? Math.clamp(2 * maxDuration / slowHops, MIN_HOP_MS, baseHopTime) : baseHopTime;
     }
-    if (Math.ceil(hops / stride) > MAX_HOPS) return null;
+    if (mostHops(stride) > MAX_HOPS) return null;
     return { hopTime, stride };
 }
 
@@ -647,7 +669,7 @@ function groupTiming(token, options) {
     let step = null;
     if (steppers.length) {
         const paced = [...steppers, ...flyers];
-        step = createStepTiming(Math.max(...paced.map(a => a.hops.hops)), Math.max(...paced.map(a => a.hops.slowHops)));
+        step = createStepTiming(paced.map(a => a.hops));
         for (const analysis of steppers) {
             if (step) analysis.step = step;
             else analysis.style = STYLE.LIFT;
@@ -685,7 +707,7 @@ function groupTiming(token, options) {
 function createPlan(token, movement, options, userId) {
     const analysis = groupTiming(token, options).get(token.document.id);
     if (!analysis) return null;
-    const { style, profile, step, total, segments, slowdown, beat } = analysis;
+    const { style, profile, step, total, segments, slowdown, beat, hops } = analysis;
 
     // The dragging user saw the preview lifted, so the token starts lifted on their screen
     const startLifted = (style !== STYLE.GLIDE) && (movement.method === "dragging") && (userId === game.user.id)
@@ -699,6 +721,7 @@ function createPlan(token, movement, options, userId) {
         cursor: { ...movement.origin },
         startLifted,
         step,
+        hopSpaces: step ? hops.size * step.stride : 1,
         slowdown,
         beat,
         anchors: segments.map(({ to }) => to),
@@ -707,61 +730,73 @@ function createPlan(token, movement, options, userId) {
 }
 
 /**
- * Step: the hop positions for one animated segment. Hops land on grid spaces relative to the next movement waypoint,
- * which is snapped, so they stay on the grid even when core splits a segment at a region boundary. Falls back to a
- * single hop if a hop would pass through a wall that the straight line doesn't.
+ * Step: the hops for one animated segment, each with its target position and the number of spaces it covers. Hops
+ * cover `plan.hopSpaces` spaces each (the token's hop size times the stride), the last one what is left. They land
+ * on grid spaces relative to the next movement waypoint, which is snapped, so they stay on the grid even when core
+ * splits a segment at a region boundary. Falls back to a single hop if a hop would pass through a wall that the
+ * straight line doesn't.
+ * @returns {{position: object, spaces: number}[]}
  */
 function hopPositions(token, plan, from, to) {
     if (canvas.grid.isGridless) return gridlessHopPositions(token, plan, from, to);
     const document = token.document;
     const spaces = pathSpaces(document, from, to);
-    if (spaces.length <= 2) return [to];
+    const last = spaces.length - 1;
+    const single = [{ position: to, spaces: Math.clamp(last, 1, plan.hopSpaces) }];
+    if (last <= plan.hopSpaces) return single;
 
     const anchor = plan.anchors[plan.anchorIndex] ?? to;
     const anchorCenter = document.getCenterPoint(anchor);
     const anchorSpace = canvas.grid.getCenterPoint(canvas.grid.getOffset(anchorCenter));
-    const positions = [];
-    const last = spaces.length - 1;
-    for (let k = plan.step.stride; k < last; k += plan.step.stride) {
+    const hops = [];
+    for (let k = plan.hopSpaces; k < last; k += plan.hopSpaces) {
         const center = canvas.grid.getCenterPoint(spaces[k]);
         const elevation = from.elevation + (((to.elevation ?? from.elevation) - from.elevation) * k / last);
-        positions.push({
-            x: Math.round(anchor.x + center.x - anchorSpace.x),
-            y: Math.round(anchor.y + center.y - anchorSpace.y),
-            elevation
+        hops.push({
+            position: {
+                x: Math.round(anchor.x + center.x - anchorSpace.x),
+                y: Math.round(anchor.y + center.y - anchorSpace.y),
+                elevation
+            },
+            spaces: plan.hopSpaces
         });
     }
-    positions.push(to);
+    hops.push({ position: to, spaces: last - (hops.length * plan.hopSpaces) });
 
     // Hops go through grid spaces next to the straight line: don't let them cut a wall corner
     let previous = document.getMovementOrigin(from);
-    for (const position of positions) {
+    for (const { position } of hops) {
         const next = document.getMovementOrigin({ ...from, ...position });
-        if (token.checkCollision(next, { origin: previous, type: "move", mode: "any" })) return [to];
+        if (token.checkCollision(next, { origin: previous, type: "move", mode: "any" })) return single;
         previous = next;
     }
-    return positions;
+    return hops;
 }
 
 /**
- * Step, gridless: hops of equal length along the straight line of the segment, about one grid size each. They stay
- * on the line the movement was validated along, so no wall check is needed.
+ * Step, gridless: the segment is split into even units of about one grid size; hops cover `plan.hopSpaces` units
+ * each (the last one what is left) along the straight line of the segment. They stay on the line the movement was
+ * validated along, so no wall check is needed.
+ * @returns {{position: object, spaces: number}[]}
  */
 function gridlessHopPositions(token, plan, from, to) {
-    const hops = segmentHops(token.document, from, to);
-    if (hops <= 1) return [to];
+    const units = segmentHops(token.document, from, to);
+    if (units <= plan.hopSpaces) return [{ position: to, spaces: units }];
     const target = { x: to.x ?? from.x, y: to.y ?? from.y, elevation: to.elevation ?? from.elevation };
-    const positions = [];
-    for (let k = plan.step.stride; k < hops; k += plan.step.stride) {
-        const f = k / hops;
-        positions.push({
-            x: Math.round(from.x + ((target.x - from.x) * f)),
-            y: Math.round(from.y + ((target.y - from.y) * f)),
-            elevation: from.elevation + ((target.elevation - from.elevation) * f)
+    const hops = [];
+    for (let k = plan.hopSpaces; k < units; k += plan.hopSpaces) {
+        const f = k / units;
+        hops.push({
+            position: {
+                x: Math.round(from.x + ((target.x - from.x) * f)),
+                y: Math.round(from.y + ((target.y - from.y) * f)),
+                elevation: from.elevation + ((target.elevation - from.elevation) * f)
+            },
+            spaces: plan.hopSpaces
         });
     }
-    positions.push(to);
-    return positions;
+    hops.push({ position: to, spaces: units - (hops.length * plan.hopSpaces) });
+    return hops;
 }
 
 /** Is the position the same as the waypoint (within the 1 px core may shift it by for auto-rotation)? */
@@ -915,12 +950,15 @@ function animateGlide(token, wrapped, plan, to, options, weight) {
     return wrapped(to, { ...options, duration, easing, ontick });
 }
 
-/** Token#animate, Step: split the segment into hops of one (or two) grid spaces, chained one after the other. */
+/**
+ * Token#animate, Step: split the segment into hops of the token's hop size (times the stride), chained one after the
+ * other. A hop lasts one beat per stride of spaces it covers, so every token of a group touches down on the beat.
+ */
 function animateStep(token, wrapped, plan, from, to, options, slowdown) {
     if (!slowdown || !(segmentLength(from, to) > 0)) return wrapped(to, { ...options, duration: 0 });
-    const duration = plan.step.hopTime * slowdown;
     let promise;
-    for (const position of hopPositions(token, plan, from, to)) {
+    for (const { position, spaces } of hopPositions(token, plan, from, to)) {
+        const duration = Math.ceil(spaces / plan.step.stride) * plan.step.hopTime * slowdown;
         const startLifted = plan.startLifted;
         plan.startLifted = false;
         const ontick = (elapsedMS, animation) => {

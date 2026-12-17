@@ -1,5 +1,10 @@
 # Changelog
 
+## 14.7.0
+
+- **Bigger tokens take bigger steps:** with Step, Large tokens now hop two spaces at a time, Huge ones three and Gargantuan ones four, instead of shuffling one space at a time. Each hop takes as long as that many small hops, so a big token still arrives at the same time as smaller ones moved with it and touches down in the same rhythm.
+- Now requires Foundry 14.371 or newer.
+
 ## 14.6.1
 
 - Verified with Foundry 14.371. Nothing else changes.

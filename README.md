@@ -11,7 +11,7 @@ set down like chess pieces or hop square by square like miniatures on a table.
 
 ## Compatibility
 
-- **Foundry VTT**: V14
+- **Foundry VTT**: V14 (14.371 or newer)
 - **System**: System-agnostic (works with any game system)
 - **Recommended**: [libWrapper](https://foundryvtt.com/packages/lib-wrapper)
 - **Languages**: English, German, French (thanks Kameleau)
@@ -26,7 +26,7 @@ Pick one for the world with **Movement Style**:
 
 | Style | What you see |
 |---|---|
-| **Step** (default) | The token hops one grid space at a time like a miniature: lift, carry, set down, short rest, next space. |
+| **Step** (default) | The token hops one grid space at a time like a miniature: lift, carry, set down, short rest, next space. Larger tokens hop their own size. |
 | **Lift & Place** | The token is lifted off the table, carried along the Glide curve and set down with a small settle, like a chess piece. |
 | **Glide** | The token speeds up, cruises and slows down smoothly over the whole path. |
 | **Foundry default** | Foundry's own animation, unchanged. |
@@ -37,9 +37,13 @@ vision and position on the map are never changed by it.
 With **Step**:
 
 - Flying and jumping tokens use **Lift & Place**, since they don't tap from space to space.
-- On gridless scenes the token hops in even steps of about one grid size along its path.
+- Larger tokens take bigger steps: a Large (2×2) token hops two spaces at a time, a Huge (3×3) one three, a
+  Gargantuan (4×4) one four. Each of these hops takes as long as that many one-space hops, so a big token takes as long
+  over the same distance, just with fewer, heavier steps. When a move doesn't divide evenly, the last hop is shorter.
+- On gridless scenes the token hops in even steps of about one grid size (or its own size) along its path.
 - Long moves use shorter hops so they stay within the **Maximum Move Duration**. When that isn't enough, the token
-  hops two spaces at a time, and moves over 50 spaces use Lift & Place.
+  hops twice as far (two spaces at a time, or twice its own size), and moves with more than 25 such hops use Lift &
+  Place.
 - On gridded scenes hops land on grid spaces. If hopping would cut a wall corner, the token moves straight along that stretch instead.
 
 ### Faster long moves
@@ -83,7 +87,7 @@ always moves at its own speed.
 
 Also for groups:
 
-- With **Step**, all of them hop to the same beat. Long moves shorten the hops (or hop two spaces at a time) for the
+- With **Step**, all of them hop to the same beat; larger tokens touch down on every second (or third, fourth) beat. Long moves shorten the hops (or hop two spaces at a time) for the
   whole group alike. If the group's longest move is too long to hop, the whole group uses Lift & Place.
 - The **Maximum Move Duration** applies to the group: the token with the longest move takes at most that long, and
   the others are sped up by the same amount, so their speeds stay in proportion.
@@ -110,7 +114,7 @@ set down. This only changes how the preview looks; snapping, the ruler and the f
 | Top Speed | World | 24 spaces/s | Glide and Lift & Place: the fastest a token moves on long moves. |
 | Acceleration | World | 40 spaces/s² | Glide and Lift & Place: how quickly tokens speed up and slow down. |
 | Maximum Move Duration | World | 3 s | Very long moves are sped up to fit; in a group, the longest move sets the pace. 0 means no limit. |
-| Hop Duration | World | 220 ms | Step: how long one hop takes, including the short rest. |
+| Hop Duration | World | 220 ms | Step: how long one hop takes, including the short rest. Larger tokens take this long per space of their hop. |
 | Lift Height | World | 8 % | How much bigger a lifted token looks. 0 turns lifting off. |
 | Shadow Under Lifted Tokens | World | On | A soft shadow stays on the table below a lifted token. |
 | Slow Down in Difficult Terrain | World | On | Difficult terrain slows tokens down, as in core Foundry. |
