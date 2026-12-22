@@ -1,5 +1,15 @@
 # Changelog
 
+## 14.8.0
+
+- **Reduced Motion setting:** each player can turn off the hopping and lifting for themselves. Tokens then glide evenly on their screen and still arrive at the same time as for everyone else.
+- **Step near walls:** a token no longer shoots across a whole stretch in a single hop when its path passes a wall corner, or when a GM drags it through a wall. It now hops along at its normal pace and stays with its group.
+- **Maximum Move Duration:** Step moves now always stay within the limit, also in difficult terrain and with many waypoints.
+- **Step across regions:** crossing regions no longer adds extra hops that made tokens fall behind their group.
+- **Up and down:** tokens moved straight up or down are now lifted and set down once instead of hopping in place.
+- **Smoother dragging:** a dragged token stays lifted while it turns before moving, no longer drops for a moment after you let go, and no longer jumps up when a stopped drag continues. The border, name and bars of the drag preview now glide along with it.
+- Less work per frame with many lifted tokens.
+
 ## 14.7.0
 
 - **Bigger tokens take bigger steps:** with Step, Large tokens now hop two spaces at a time, Huge ones three and Gargantuan ones four, instead of shuffling one space at a time. Each hop takes as long as that many small hops, so a big token still arrives at the same time as smaller ones moved with it and touches down in the same rhythm.

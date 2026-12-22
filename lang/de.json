@@ -6,7 +6,7 @@
     "Settings": {
       "MovementStyle": {
         "Name": "Bewegungsstil",
-        "Hint": "Wie sich Token bewegen. Schritt: hüpft wie eine Miniatur ein Feld nach dem anderen, größere Token um ihre eigene Größe (auf Szenen ohne Raster etwa eine Rastergröße pro Sprung; fliegende und springende Token sowie sehr lange Bewegungen nutzen Anheben & Absetzen). Anheben & Absetzen: wird wie eine Schachfigur angehoben, getragen und abgesetzt. Gleiten: beschleunigt und bremst sanft.",
+        "Hint": "Wie sich Token bewegen. Schritt: hüpft wie eine Miniatur ein Feld nach dem anderen, größere Token um ihre eigene Größe (auf Szenen ohne Raster etwa eine Rastergröße pro Sprung; fliegende und springende Token, Bewegungen gerade nach oben oder unten und sehr lange Bewegungen nutzen Anheben & Absetzen). Anheben & Absetzen: wird wie eine Schachfigur angehoben, getragen und abgesetzt. Gleiten: beschleunigt und bremst sanft.",
         "Default": "Foundry-Standard",
         "Glide": "Gleiten",
         "Lift": "Anheben & Absetzen",
@@ -61,6 +61,10 @@
         "Off": "Aus",
         "Snappy": "Zackig",
         "Smooth": "Sanft"
+      },
+      "ReducedMotion": {
+        "Name": "Reduzierte Bewegung",
+        "Hint": "Token gleiten auf deinem Bildschirm gleichmäßig, statt zu hüpfen oder angehoben zu werden. Sie kommen trotzdem zur selben Zeit an wie bei allen anderen."
       },
       "Reset": {
         "Name": "Auf Standardwerte zurücksetzen",

@@ -6,7 +6,7 @@
     "Settings": {
       "MovementStyle": {
         "Name": "Movement Style",
-        "Hint": "How tokens move. Step: hops one grid space at a time like a miniature, larger tokens their own size (about one grid size per hop on gridless scenes; flying and jumping tokens and very long moves use Lift & Place). Lift & Place: lifted, carried and set down like a chess piece. Glide: speeds up and slows down smoothly.",
+        "Hint": "How tokens move. Step: hops one grid space at a time like a miniature, larger tokens their own size (about one grid size per hop on gridless scenes; flying and jumping tokens, moves straight up or down and very long moves use Lift & Place). Lift & Place: lifted, carried and set down like a chess piece. Glide: speeds up and slows down smoothly.",
         "Default": "Foundry default",
         "Glide": "Glide",
         "Lift": "Lift & Place",
@@ -61,6 +61,10 @@
         "Off": "Off",
         "Snappy": "Snappy",
         "Smooth": "Smooth"
+      },
+      "ReducedMotion": {
+        "Name": "Reduced Motion",
+        "Hint": "Tokens glide evenly on your screen instead of hopping or being lifted. They still arrive at the same time as for everyone else."
       },
       "Reset": {
         "Name": "Reset to Defaults",

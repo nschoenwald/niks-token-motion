@@ -36,15 +36,16 @@ vision and position on the map are never changed by it.
 
 With **Step**:
 
-- Flying and jumping tokens use **Lift & Place**, since they don't tap from space to space.
+- Flying and jumping tokens, and moves that go mainly up or down, use **Lift & Place**, since they don't tap from space to space.
 - Larger tokens take bigger steps: a Large (2×2) token hops two spaces at a time, a Huge (3×3) one three, a
   Gargantuan (4×4) one four. Each of these hops takes as long as that many one-space hops, so a big token takes as long
   over the same distance, just with fewer, heavier steps. When a move doesn't divide evenly, the last hop is shorter.
 - On gridless scenes the token hops in even steps of about one grid size (or its own size) along its path.
 - Long moves use shorter hops so they stay within the **Maximum Move Duration**. When that isn't enough, the token
-  hops twice as far (two spaces at a time, or twice its own size), and moves with more than 25 such hops use Lift &
-  Place.
-- On gridded scenes hops land on grid spaces. If hopping would cut a wall corner, the token moves straight along that stretch instead.
+  hops twice as far (two spaces at a time, or twice its own size), and moves that are still too long, or need more
+  than 25 such hops, use Lift & Place.
+- On gridded scenes hops land on grid spaces. If hopping would cut a wall corner, the
+  token hops in a straight line along that stretch instead, in the same time.
 
 ### Faster long moves
 
@@ -99,9 +100,14 @@ Also for groups:
 ### Drag preview
 
 While you drag a token, the preview glides toward the grid space under your cursor instead of jumping from space to
-space. Choose **Snappy**, **Smooth** or **Off** per user. Unless the Movement Style is Foundry default, the preview is
+space, together with its border, name and bars. Choose **Snappy**, **Smooth** or **Off** per user. Unless the Movement Style is Foundry default, the preview is
 also lifted while you hold it. With Lift & Place and Step it stays lifted on your screen after you let go, until it is
 set down. This only changes how the preview looks; snapping, the ruler and the final position are unchanged.
+
+### Reduced motion
+
+Players who find the hopping or lifting uncomfortable can turn on **Reduced Motion** for themselves. Tokens then glide
+evenly on their screen, without hops, lifts or shadows, and arrive at the same time as for everyone else.
 
 ---
 
@@ -120,12 +126,13 @@ set down. This only changes how the preview looks; snapping, the ruler and the f
 | Slow Down in Difficult Terrain | World | On | Difficult terrain slows tokens down, as in core Foundry. |
 | Group Speed | World | Standard speed for all | How fast tokens moved together move: standard speed, the slowest or fastest token's speed, or each its own. |
 | Drag Preview Smoothing | Client | Snappy | Off, Snappy or Smooth. |
+| Reduced Motion | Client | Off | Tokens glide evenly on your screen instead of hopping or being lifted. |
 
 The movement settings are world settings so every player sees the same motion.
 
 **Reset to Defaults**, at the end of the module's settings, fills in the default values for this module only. Click
-**Save Changes** to apply them. Players only see their own Drag Preview Smoothing setting, so the button resets only
-that one for them.
+**Save Changes** to apply them. Players only see their own settings (Drag Preview Smoothing and Reduced Motion), so
+the button resets only those for them.
 
 ---
 
